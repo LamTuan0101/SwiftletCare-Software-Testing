@@ -253,15 +253,16 @@ class Build2ManagementIntegrationTest {
     assertThat(call("POST",path,body,token).statusCode()).isEqualTo(409);
     jdbc.update("insert into swiftletcare.telemetry(device_id,event_id,timestamp,received_at,temperature,humidity,co2,light,sensor_status) values(?,'lifecycle-event','2026-10-01T00:00:00Z',now(),29,70,500,60,'OK')",device);
     assertThat(call("PATCH","/devices/"+device,"{\"enabled\":false}",token).statusCode()).isEqualTo(200);
-    var countBody=json.writeValueAsString(Map.of("deviceId",device,"periodStart","2026-10-02T00:00:00Z",
-        "periodEnd","2026-10-02T01:00:00Z","entryCount",1,"exitCount",0,"detectCount",1,
-        "aggregationType","HOURLY","processedAt","2026-10-02T01:00:00Z"));
-    var aiRequest=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/api/v1/internal/ai/count-logs"))
-        .header("Content-Type","application/json").header("X-Service-Key","build104-test-service-key-at-least-24")
-        .POST(HttpRequest.BodyPublishers.ofString(countBody)).build();
-    assertThat(http.send(aiRequest,HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(400);
+    var payload=json.writeValueAsString(Map.of(
+        "device_id",json.readTree(created.body()).get("deviceId").asText(),
+        "event_id","after-disable","timestamp",Instant.now().toString(),
+        "temperature",29,"humidity",70,"co2",500,"light",60,"sensor_status","OK"));
+    var simulated=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/api/simulation/telemetry"))
+        .header("Content-Type","application/json").header("Authorization","Bearer "+token)
+        .POST(HttpRequest.BodyPublishers.ofString(payload)).build();
+    assertThat(http.send(simulated,HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(400);
     assertThat(jdbc.queryForObject("select count(*) from swiftletcare.telemetry where device_id=?",Long.class,device)).isEqualTo(1);
-    assertThat(call("GET","/devices/"+device+"/count-logs?from=2026-10-01T00:00:00Z&to=2026-10-02T00:00:00Z",null,token).statusCode()).isEqualTo(200);
+    assertThat(call("GET","/devices/"+device+"/telemetry?from=2026-10-01T00:00:00Z&to=2026-10-02T00:00:00Z",null,token).statusCode()).isEqualTo(200);
     assertThat(call("PATCH","/devices/"+device,"{\"zoneId\":1}",token).statusCode()).isEqualTo(400);
     assertThat(call("PATCH","/devices/"+device,"{\"enabled\":null}",token).statusCode()).isEqualTo(400);
     assertThat(call("DELETE","/devices/"+device,null,token).statusCode()).isEqualTo(405);
