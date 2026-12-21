@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${TEST_DB_PORT:55433}/swiftletcare_testing_test
+    username: ${TEST_DB_USERNAME:swiftletcare}
+    password: ${TEST_DB_PASSWORD}
+app:
+  jwt-secret: fake-fixture-value-for-test-signing-only
