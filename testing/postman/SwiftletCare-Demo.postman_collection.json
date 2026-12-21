@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "SwiftletCare Demo",
+    "description": "Chạy backend với profile demo. Đặt ownerPassword trong biến cục bộ của Postman. Nhấn Login trước khi chạy REST giả lập. Gửi lại request với timestamp và event ID cố định để kiểm tra tính idempotent.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "ownerPassword",
+      "value": ""
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "deviceCode",
+      "value": "SIM-002"
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    },
+    {
+      "key": "sampleTime",
+      "value": ""
+    },
+    {
+      "key": "houseId",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actuator/health",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@demo.test\",\n  \"password\": \"{{ownerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('jwt', pm.response.json().accessToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generate telemetry",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/simulation/telemetry",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"{{eventId}}\",\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{sampleTime}}\",\n  \"temperature\": 38,\n  \"humidity\": 75,\n  \"co2\": 500,\n  \"light\": 100,\n  \"sensor_status\": \"OK\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "if (!pm.collectionVariables.get('eventId')) pm.collectionVariables.set('eventId', pm.variables.replaceIn('{{$guid}}'));",
+              "if (!pm.collectionVariables.get('sampleTime')) pm.collectionVariables.set('sampleTime', new Date().toISOString());"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Stored sample or verified replay', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Heartbeat",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/simulation/heartbeat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{$isoTimestamp}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sensor fault",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/simulation/sensor-events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"event_type\": \"SENSOR_FAULT\",\n  \"sensor\": \"temperature\",\n  \"reason\": \"Simulation\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Houses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/houses",
+        "header": []
+      }
+    },
+    {
+      "name": "Alerts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/alerts?houseId={{houseId}}",
+        "header": []
+      }
+    }
+  ]
+}
