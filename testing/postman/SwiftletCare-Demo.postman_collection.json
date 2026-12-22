@@ -85,7 +85,6 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
               "pm.collectionVariables.set('jwt', pm.response.json().accessToken);"
             ],
             "type": "text/javascript"
@@ -124,15 +123,6 @@
             ],
             "type": "text/javascript"
           }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Stored sample or verified replay', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
-            ],
-            "type": "text/javascript"
-          }
         }
       ]
     },
@@ -156,18 +146,7 @@
             }
           }
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
+      }
     },
     {
       "name": "Sensor fault",
@@ -189,18 +168,7 @@
             }
           }
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
+      }
     },
     {
       "name": "Houses",

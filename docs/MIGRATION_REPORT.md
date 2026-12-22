@@ -15,7 +15,7 @@ Quá trình nhập dùng `git archive` từ bản clone nguồn có sẵn ra th�
 | Tinh giản | Alert Engine và workflow | `AlertRules` chứa các phép kiểm tra độc lập DB. PostgreSQL vẫn lưu trạng thái lỗi, chống trùng và ghi lịch sử. Alert Engine ghi log nếu bước đánh giá cảnh báo gặp lỗi sau khi mẫu đã commit. |
 | Giữ và bổ sung | Thống kê | `StatisticsController` giữ min/max/avg, CSV, UTC+7 và phạm vi đọc. Có thêm nhóm cảnh báo theo loại và trạng thái trong khoảng thời gian. |
 | Loại bỏ | MQTT, điều khiển, AI và camera | Không nhập `MqttGateway`, `TelemetryAckPublisher`, `DeviceConfigSync`, `ControlCommands`, `CountController`, `AiPredatorController`, `SnapshotCleanup`, `CameraHeartbeat` và `DailyEntryAudit`. Cảnh báo `MANUAL_OUT_OF_RANGE` phụ thuộc chế độ actuator, nên thuộc phần phần cứng đã bỏ. |
-| Tinh giản | React | Giữ Login, Dashboard, Alerts, Devices, Houses, Zones, Configuration, Profile, Admin và Reports. Bỏ fan control, đếm chim, snapshot và API tương ứng. Playwright vẫn kiểm tra route, WebSocket và thống kê. |
+| Tinh giản | React | Giữ Login, Dashboard, Alerts, Devices, Houses, Zones, Configuration, Profile, Admin và Reports. Bỏ fan control, đếm chim, snapshot và API tương ứng. Giữ cấu hình Playwright để sinh viên tự viết kịch bản. |
 | Phụ thuộc | Maven và npm | Giữ Java 21, Boot 4.0.8, PostgreSQL 17 và Flyway. Bỏ Paho. Thêm starter MVC test, Failsafe và JaCoCo 0.8.14. npm cập nhật lockfile trong phạm vi phiên bản tương thích qua `npm audit fix`. |
 
 ## Database
@@ -24,23 +24,6 @@ Flyway dùng `V1__testing_schema.sql` cho hai database mới. Dựa trên DDL g�
 
 Bỏ bảng AI/camera, snapshot, actuator, lệnh điều khiển và đồng bộ. PostgreSQL phát triển dùng volume riêng. DB test tên `swiftletcare_testing_test`, cổng 55433, dùng bộ nhớ tạm của container. Demo dùng các tài khoản và số đo giả lập với mật khẩu riêng ở môi trường cục bộ.
 
-## Kiểm thử
+## Nhánh thực hành
 
-| Suite | Xử lý |
-|---|---|
-| `AccountManagementIntegrationTest`, `HouseRoleReassignmentIntegrationTest` | Giữ các ca nghiệp vụ, dùng profile test chung và fixture kiểu cảm biến. |
-| `BackendIntegrationTest` | Giữ kiểm tra health, JPA và Flyway chạy lại an toàn. Kiểm tra schema và index còn dùng. |
-| `Build2ManagementIntegrationTest` | Giữ quản lý, cấu hình, phân quyền, cập nhật đồng thời và WebSocket. Thay fixture lịch sử đếm chim bằng telemetry. Bỏ ca đọc actuator/lệnh. |
-| `AlertEngineIntegrationTest`, `AlertWorkflowIntegrationTest` | Giữ cảnh báo môi trường, quá trình phục hồi, chống trùng, lỗi cảm biến, heartbeat, phân quyền và workflow. Bỏ ca cảnh báo actuator ở chế độ MANUAL. |
-| `StatisticsIntegrationTest`, `StatisticsControllerTest` | Giữ thống kê môi trường và quyền xuất CSV. Bỏ ca tổng hợp đếm chim. Thêm ca tổng hợp cảnh báo và biên khoảng thời gian. |
-| `ZoneConfigValidationTest` | Giữ nguyên ca kiểm tra số không hữu hạn. |
-| `IngestionIntegrationTest` | Dùng HTTP giả lập, PostgreSQL và WebSocket thật để kiểm tra giới hạn, trạng thái, timestamp, replay, rollback, lỗi cảm biến, heartbeat, quyền và lịch sử. Bỏ các kỳ vọng MQTT ACK, retained, topic và dữ liệu AI. |
-| `AlertRulesTest`, `TelemetryValidatorTest`, `SimulationControllerTest` | Mẫu mới cho bảng quyết định, BVA, lớp tương đương, hộp trắng và MockMvc validation. Ca state transition nằm trong `AlertWorkflowIntegrationTest`. |
-| `AiPredatorIntegrationTest`, `CameraHeartbeatIntegrationTest`, `ConfigAckIntegrationTest`, `ControlCommandsIntegrationTest`, `SnapshotCleanupIntegrationTest`, `DailyEntryAuditIntegrationTest`, `TelemetryAckPublisherTest` | Thuộc chức năng đã loại bỏ. `DailyEntryAudit` gốc đọc lịch sử đếm của camera. |
-| Playwright `build3.spec.ts` | Giữ các ca giao diện và luồng sự kiện. Bỏ các fixture độc quyền điều khiển thiết bị và snapshot AI. Chuyển kiểm tra truyền telemetry sang test WebSocket backend. |
-
-`mvn test` chạy các suite Unit và Controller với Surefire. `mvn clean verify` chạy thêm các lớp `*IntegrationTest` qua Failsafe. Đã bỏ điều kiện `DB_TEST_ENABLED`. Failsafe sẽ báo lỗi khi DB test chưa sẵn sàng. Kết quả thực thi nằm trong [VERIFICATION.md](../testing/test-results/VERIFICATION.md).
-
-## Điểm cần theo dõi
-
-Nhánh cục bộ chờ xác nhận quyền phân phối lại mã nguồn. Việc xác minh CI ngay trên GitHub cần nhánh được phép công bố. Môi trường chưa đặt ngưỡng độ bao phủ bắt buộc. Ca tự học tiếp theo tập trung vào biên CO₂/ánh sáng, điều kiện hồi phục nhiều thiết bị và cạnh tranh version cấu hình.
+Bắt đầu từ commit `2012a105` của `feature/testing-migration`. Nhánh thực hành giữ ứng dụng và môi trường, bỏ bộ kiểm thử tự động, các dòng ví dụ trong CSV và báo cáo kết quả cũ. Postman giữ yêu cầu mẫu và bước lấy JWT để chạy demo. Mọi kết quả cần được đo lại trên bài làm của sinh viên.

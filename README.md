@@ -1,4 +1,6 @@
-# SwiftletCare Software Testing
+# SwiftletCare · Thực hành từ đầu
+
+Nhánh này bắt đầu với **0 ca kiểm thử tự động**. Ứng dụng, dữ liệu demo và các công cụ kiểm thử vẫn được giữ. Hãy tự viết ca kiểm thử theo [yêu cầu](docs/requirements/REQUIREMENTS.md). Khi chưa có test, build thành công chỉ xác nhận quá trình build hoàn tất.
 
 **Đề tài** — Kiểm chứng và kiểm thử hệ thống quản lý, giám sát môi trường nhà yến sử dụng Java Spring Boot.
 
@@ -70,7 +72,7 @@ Kịch bản gửi ba mẫu nóng cho `SIM-002` qua `POST /api/simulation/teleme
 ```powershell
 # Unit test và MockMvc độc lập với database
 mvn -f backend/pom.xml test
-mvn -f backend/pom.xml '-Dtest=SimulationControllerTest' test
+
 
 # Integration, regression và JaCoCo
 docker compose up -d --wait postgres-test
@@ -78,18 +80,19 @@ $local = Get-Content .env -Raw | ConvertFrom-StringData
 $env:TEST_DB_PORT = $local.POSTGRES_TEST_PORT
 $env:TEST_DB_PASSWORD = $local.POSTGRES_TEST_PASSWORD
 mvn -f backend/pom.xml clean verify
-mvn -f backend/pom.xml '-Dit.test=IngestionIntegrationTest' verify
+
 
 # Frontend, trong thư mục frontend
 npm.cmd run build
 npm.cmd run lint
 $env:PLAYWRIGHT_CHANNEL = 'msedge'
+# Chỉ chạy sau khi tự tạo frontend/tests/*.spec.ts
 npm.cmd test
 ```
 
 Failsafe chạy toàn bộ `*IntegrationTest` ở phase `verify`. Profile `test` cố định DB là `swiftletcare_testing_test` trên loopback. DB test dùng `tmpfs` và được tạo mới khi container khởi động lại. Surefire và Failsafe ghi báo cáo tại `backend/target/surefire-reports` và `backend/target/failsafe-reports`.
 
-Mở báo cáo sau `verify`.
+Khi đã chạy ít nhất một test có dữ liệu JaCoCo, mở báo cáo sau `verify`. Nếu chưa có test, báo cáo có thể chưa được tạo.
 
 ```powershell
 Invoke-Item .\backend\target\site\jacoco\index.html
@@ -101,4 +104,4 @@ Báo cáo XML nằm ở `backend/target/site/jacoco/jacoco.xml`. Có số liệu
 
 - [Kế hoạch kiểm thử](testing/test-plan/TEST_PLAN.md) và [mẫu test case](testing/test-cases/TEST_CASE_TEMPLATE.csv).
 - [Hướng dẫn viết kiểm thử](docs/testing-guide/HOW_TO_WRITE_TEST.md) và [bài tập tự thực hiện](docs/testing-guide/PRACTICE_TASKS.md).
-- [Báo cáo chuyển đổi](docs/MIGRATION_REPORT.md), [kết quả xác minh](testing/test-results/VERIFICATION.md) và [nguồn gốc mã](SOURCE_ATTRIBUTION.md).
+- [Báo cáo chuyển đổi](docs/MIGRATION_REPORT.md), [nguồn gốc mã](SOURCE_ATTRIBUTION.md).

@@ -1,6 +1,1 @@
 Test Case ID,Requirement ID,Module,Test Name,Preconditions,Test Steps,Test Data,Expected Result,Actual Result,Status,Priority,Testing Technique,Notes
-TC-TEL-01,FR-TELEMETRY-01,Telemetry,Nhiệt độ ở và ngoài biên,Owner đăng nhập và thiết bị bật,Gửi từng mẫu với event ID riêng,-10 °C và -10.01 °C,201 tại biên và 400 ngoài biên,,Not Run,High,Boundary Value Analysis,Giữ ba số đo khác hợp lệ
-TC-TEL-02,FR-TELEMETRY-01,Telemetry,Trạng thái khi thiếu một cảm biến,Thiết bị có quyền ghi,Gửi mẫu độ ẩm null,PARTIAL_ERROR và OK,PARTIAL_ERROR trả 201 và OK trả 400,,Not Run,High,Equivalence Partitioning,Dùng timestamp hiện tại
-TC-ALT-01,FR-ALERT-01,Alert,Ưu tiên nguyên nhân khi hai ngưỡng vi phạm,Zone cấu hình humidity_on 65 và temp_max 32,Gửi ba mẫu phối hợp hai vi phạm,64 % và 38 °C,Tạo 1 ENV_THRESHOLD với LOW_HUMIDITY,,Not Run,High,Decision Table Testing,Đối chiếu dữ liệu trong zone
-TC-ALT-02,FR-ALERT-03,Alert,Chuyển từ NEW sang RESOLVED,Owner có cảnh báo NEW,Gửi PATCH RESOLVED trực tiếp,RESOLVED,HTTP 409 và trạng thái vẫn NEW,,Not Run,High,State Transition Testing,Xem lịch sử sự kiện
-TC-ALT-03,FR-ALERT-02,Alert,Nhánh hysteresis,Ngưỡng cao 32 °C và hysteresis 1 °C,Gửi đủ ba mẫu của cùng thiết bị,31.5 °C rồi 31 °C,31.5 °C chưa phục hồi và 31 °C có thể phục hồi,,Not Run,Medium,White-box Testing,Các ngưỡng khác đều khỏe

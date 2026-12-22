@@ -40,7 +40,7 @@ foreach ($sample in 1..3) {
 
     $result = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/simulation/telemetry" `
         -Headers $headers -ContentType 'application/json' -Body $payload
-    if (!$result.inserted) { throw 'Expected a new telemetry row.' }
+    $result | Select-Object inserted
 }
 
 $alerts = Invoke-RestMethod -Uri "$BaseUrl/api/v1/alerts?houseId=$($house.id)&zoneId=$($zone.id)" -Headers $headers
