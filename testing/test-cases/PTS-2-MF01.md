@@ -51,3 +51,31 @@ FR-HOUSE-02 là yêu cầu suy ra, cần P1 xác nhận khi chốt SRS.
 - Minh chứng: Chưa có.
 - Bug: Chưa đánh giá.
 - Thay đổi SRS: Chờ P1 rà soát.
+
+## Rà soát collection Postman
+
+- Input: testing/postman/SwiftletCare-Demo.postman_collection.json
+- Cách rà soát: đọc tên các mục trong file JSON.
+- Output thực tế: tìm thấy 7 request có tên:
+  - Health
+  - Login
+  - Generate telemetry
+  - Heartbeat
+  - Sensor fault
+  - Houses
+  - Alerts
+
+### Đối chiếu phạm vi
+
+| Luồng | Request liên quan | Trạng thái |
+|---|---|---|
+| MF01 | Login, Houses | Có tên request, chưa thực thi |
+| MF02 | Chờ P3 xác nhận | Chưa rà soát đầy đủ |
+| MF03 | Alerts (liên quan) | Chờ người phụ trách xác nhận |
+| MF04 | Chưa xác định | Chờ người phụ trách xác nhận |
+
+- Chưa thấy tên MF01–MF04 trong danh sách tên đã trích xuất.
+- Kết luận: Not Run đối với thực thi request.
+- Bug: Chưa đánh giá.
+- Minh chứng: kết quả rà soát tên trong collection.
+- Cần P3–P5 xác nhận danh mục và các request còn thiếu.
