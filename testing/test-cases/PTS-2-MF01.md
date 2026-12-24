@@ -79,3 +79,14 @@ FR-HOUSE-02 là yêu cầu suy ra, cần P1 xác nhận khi chốt SRS.
 - Bug: Chưa đánh giá.
 - Minh chứng: kết quả rà soát tên trong collection.
 - Cần P3–P5 xác nhận danh mục và các request còn thiếu.
+
+## Bằng chứng biên dịch backend
+
+- Commit tại thời điểm kiểm tra: abb525d
+- JDK: 24.0.1
+- Java release: 21
+- Số file Java được biên dịch: 37
+- Kết quả: BUILD SUCCESS
+- Thời gian: 8.132 s
+- Thời điểm: 2026-12-25 02:01:59 +07:00
+- Phạm vi xác nhận: biên dịch backend, không phải kết quả kiểm thử MF01.
