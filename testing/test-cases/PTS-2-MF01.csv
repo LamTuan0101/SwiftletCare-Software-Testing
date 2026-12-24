@@ -1,0 +1,2 @@
+Test Case ID,Requirement ID,Module,Test Name,Preconditions,Test Steps,Test Data,Expected Result,Actual Result,Status,Priority,Testing Technique,Notes
+PTS-2-TC01,FR-AUTH-01,MF01,Kiểm tra danh mục request,Collection Postman có sẵn,Đọc danh sách request trong collection,SwiftletCare-Demo.postman_collection.json,Có mục Login và Houses,Tìm thấy cả hai tên request,Pass,Medium,Review,Chỉ rà soát tên request chưa thực thi API
