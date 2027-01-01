@@ -1,0 +1,13 @@
+﻿TC ID,Test objective,Input thực dùng / điều kiện / bước tái hiện,Expected output,Actual result / Output thực tế,Conclusion (Not Run/Pass/Fail/Blocked),"Bug (expected vs actual, steps, severity, priority, link)",Evidence (screenshot/video/log/link),Build Version / SHA,Notes
+TC-01,GET alert list,Owner; houseId Nhà yến Demo 1; GET /api/v1/alerts?houseId={houseId},200; items/page trả về; dữ liệu thuộc nhà được yêu cầu,Not Run,,,Chưa đánh giá,,
+TC-02,MF02 three seeded events,"SIM-001; DEMO-0, DEMO-1, DEMO-2; 38C/75%/500ppm/100lux",Ba event_id khác nhau trên cùng device; ba mẫu được lưu,Not Run,,,Chưa đánh giá,,
+TC-03,Threshold alert creation,SIM-001; 3 mẫu gần nhất cùng HIGH_TEMPERATURE; temp_max=32,Một ENV_THRESHOLD WARNING status NEW được tạo (dedup áp dụng),Not Run,,,Chưa đánh giá,,
+TC-04,Normal sample no threshold alert,SIM-002; 28C/75%/500ppm/100lux,Không tạo ENV_THRESHOLD do không vi phạm ngưỡng,Not Run,,,Chưa đánh giá,,
+TC-05,NEW to IN_PROGRESS,Owner/Admin; valid alertId; PATCH body status=IN_PROGRESS,200; status=IN_PROGRESS; history có NEW→IN_PROGRESS,Not Run,,,Chưa đánh giá,,
+TC-06,IN_PROGRESS to RESOLVED,Owner/Admin; same alertId; PATCH body status=RESOLVED,200; status=RESOLVED; history có IN_PROGRESS→RESOLVED,Not Run,,,Chưa đánh giá,,
+TC-07,Invalid transition,Alert NEW; PATCH status=RESOLVED,409 INVALID_ALERT_TRANSITION,Not Run,,,Chưa đánh giá,,
+TC-08,Unknown alert ID,Non-existing numeric ID; GET/PATCH history or status,404 not found; exact error schema theo ApiError,Not Run,,,Chưa đánh giá,,
+TC-09,Alert history,Owner/Viewer có quyền READ; valid alertId,200; lịch sử theo thứ tự tăng dần; có created NEW và hai status change,Not Run,,,Chưa đánh giá,,
+TC-10,Role authorization,Viewer@demo.test; alert thuộc Nhà yến Demo 1; PATCH status,403 ACCESS_DENIED; Viewer vẫn có thể GET nếu membership hợp lệ,Not Run,,,Chưa đánh giá,,
+TC-11,Alerts UI,Login Owner; chọn Nhà yến Demo 1; mở Alerts.tsx; mở detail,Danh sách/chi tiết/history đúng API; action chỉ theo luồng trạng thái,Not Run,,,Chưa đánh giá,,
+TC-12,Environment recovery separate from status,"SIM-001; gửi 3 mẫu khỏe liên tiếp: temp 28, humidity 75, CO2 500, light 100",Alert.clearedAt được set; status không tự đổi RESOLVED,Not Run,,,Chưa đánh giá,,
