@@ -1,190 +1,299 @@
-{
-  "info": {
-    "name": "SwiftletCare Demo",
-    "description": "Chạy backend với profile demo. Đặt ownerPassword trong biến cục bộ của Postman. Nhấn Login trước khi chạy REST giả lập. Gửi lại request với timestamp và event ID cố định để kiểm tra tính idempotent.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "ownerPassword",
-      "value": ""
-    },
-    {
-      "key": "jwt",
-      "value": ""
-    },
-    {
-      "key": "deviceCode",
-      "value": "SIM-002"
-    },
-    {
-      "key": "eventId",
-      "value": ""
-    },
-    {
-      "key": "sampleTime",
-      "value": ""
-    },
-    {
-      "key": "houseId",
-      "value": ""
-    }
-  ],
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      {
-        "key": "token",
-        "value": "{{jwt}}",
-        "type": "string"
-      }
-    ]
-  },
-  "item": [
-    {
-      "name": "Health",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/actuator/health",
-        "header": [],
-        "auth": {
-          "type": "noauth"
-        }
-      }
-    },
-    {
-      "name": "Login",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/v1/auth/login",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"owner@demo.test\",\n  \"password\": \"{{ownerPassword}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.collectionVariables.set('jwt', pm.response.json().accessToken);"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Generate telemetry",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/simulation/telemetry",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"event_id\": \"{{eventId}}\",\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{sampleTime}}\",\n  \"temperature\": 38,\n  \"humidity\": 75,\n  \"co2\": 500,\n  \"light\": 100,\n  \"sensor_status\": \"OK\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "exec": [
-              "if (!pm.collectionVariables.get('eventId')) pm.collectionVariables.set('eventId', pm.variables.replaceIn('{{$guid}}'));",
-              "if (!pm.collectionVariables.get('sampleTime')) pm.collectionVariables.set('sampleTime', new Date().toISOString());"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Heartbeat",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/simulation/heartbeat",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{$isoTimestamp}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Sensor fault",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/simulation/sensor-events",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"event_type\": \"SENSOR_FAULT\",\n  \"sensor\": \"temperature\",\n  \"reason\": \"Simulation\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "Houses",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/houses",
-        "header": []
-      }
-    },
-    {
-      "name": "Alerts",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/alerts?houseId={{houseId}}",
-        "header": []
-      }
-    }
-  ]
+﻿{
+    "info":  {
+                 "name":  "SwiftletCare Demo",
+                 "description":  "Chạy backend với profile demo. Đặt ownerPassword trong biến cục bộ của Postman. Nhấn Login trước khi chạy REST giả lập. Gửi lại request với timestamp và event ID cố định để kiểm tra tính idempotent.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:8080"
+                     },
+                     {
+                         "key":  "ownerPassword",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "jwt",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "deviceCode",
+                         "value":  "SIM-002"
+                     },
+                     {
+                         "key":  "eventId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "sampleTime",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "houseId",
+                         "value":  ""
+                     }
+                 ],
+    "auth":  {
+                 "type":  "bearer",
+                 "bearer":  [
+                                {
+                                    "key":  "token",
+                                    "value":  "{{jwt}}",
+                                    "type":  "string"
+                                }
+                            ]
+             },
+    "item":  [
+                 {
+                     "name":  "Health",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/actuator/health",
+                                     "header":  [
+
+                                                ],
+                                     "auth":  {
+                                                  "type":  "noauth"
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "Login",
+                     "request":  {
+                                     "method":  "POST",
+                                     "url":  "{{baseUrl}}/api/v1/auth/login",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "auth":  {
+                                                  "type":  "noauth"
+                                              },
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"email\": \"owner@demo.test\",\n  \"password\": \"{{ownerPassword}}\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.collectionVariables.set(\u0027jwt\u0027, pm.response.json().accessToken);"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "Generate telemetry",
+                     "request":  {
+                                     "method":  "POST",
+                                     "url":  "{{baseUrl}}/api/simulation/telemetry",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"event_id\": \"{{eventId}}\",\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{sampleTime}}\",\n  \"temperature\": 38,\n  \"humidity\": 75,\n  \"co2\": 500,\n  \"light\": 100,\n  \"sensor_status\": \"OK\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "prerequest",
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "if (!pm.collectionVariables.get(\u0027eventId\u0027)) pm.collectionVariables.set(\u0027eventId\u0027, pm.variables.replaceIn(\u0027{{$guid}}\u0027));",
+                                                                   "if (!pm.collectionVariables.get(\u0027sampleTime\u0027)) pm.collectionVariables.set(\u0027sampleTime\u0027, new Date().toISOString());"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "Heartbeat",
+                     "request":  {
+                                     "method":  "POST",
+                                     "url":  "{{baseUrl}}/api/simulation/heartbeat",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{$isoTimestamp}}\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "Sensor fault",
+                     "request":  {
+                                     "method":  "POST",
+                                     "url":  "{{baseUrl}}/api/simulation/sensor-events",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"device_id\": \"{{deviceCode}}\",\n  \"timestamp\": \"{{$isoTimestamp}}\",\n  \"event_type\": \"SENSOR_FAULT\",\n  \"sensor\": \"temperature\",\n  \"reason\": \"Simulation\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "Houses",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/api/v1/houses",
+                                     "header":  [
+
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "Alerts",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/api/v1/alerts?houseId={{houseId}}",
+                                     "header":  [
+
+                                                ]
+                                 }
+                 },
+                 {
+                     "name":  "MF04 - Environment Report",
+                     "item":  [
+                                  {
+                                      "name":  "MF04 - TC01 Environment",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/environment?houseId=1\u0026zoneId=1\u0026from=2026-12-31T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z\u0026granularity=HOURLY\u0026sensor=TEMPERATURE",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "MF04 - TC02 Environment CSV",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/environment.csv?houseId=1\u0026zoneId=1\u0026from=2026-12-31T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z\u0026granularity=HOURLY\u0026sensor=TEMPERATURE",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "MF04 - TC03 Alerts Report",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/alerts?houseId=1\u0026zoneId=1\u0026from=2026-12-31T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "MF04 - TC04 Invalid Time Range",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/environment?houseId=1\u0026zoneId=1\u0026from=2027-01-01T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z\u0026granularity=HOURLY\u0026sensor=TEMPERATURE",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "MF04 - TC05 Invalid Granularity",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/environment?houseId=1\u0026zoneId=1\u0026from=2026-12-31T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z\u0026granularity=WEEKLY\u0026sensor=TEMPERATURE",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "MF04 - TC06 Invalid Sensor",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/environment?houseId=1\u0026zoneId=1\u0026from=2026-12-31T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z\u0026granularity=HOURLY\u0026sensor=INVALID",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "MF04 - TC07 Missing ZoneId",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/api/v1/reports/environment?houseId=1\u0026from=2026-12-31T17%3A00%3A00Z\u0026to=2027-01-01T17%3A00%3A00Z\u0026granularity=HOURLY\u0026sensor=TEMPERATURE",
+                                                      "description":  "MF04 - Environment Report",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  }
+                              ]
+                 }
+             ]
 }
