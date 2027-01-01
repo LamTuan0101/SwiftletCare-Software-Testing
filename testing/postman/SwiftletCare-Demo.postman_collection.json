@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SwiftletCare Demo",
-    "description": "Chạy backend với profile demo. Đặt ownerPassword trong biến cục bộ của Postman. Nhấn Login trước khi chạy REST giả lập. Gửi lại request với timestamp và event ID cố định để kiểm tra tính idempotent.",
+    "description": "Chạy backend với profile demo. Đặt ownerPassword trong biến cục bộ của Postman. Nhấn Login trước khi chạy REST giả lập. Gửi lại request với timestamp và event ID cố định để kiểm tra tính idempotent. MF03: bổ sung request GET Alerts capture alertId, PATCH NEW->IN_PROGRESS, PATCH IN_PROGRESS->RESOLVED và GET History. GET /api/v1/alerts bắt buộc houseId theo AlertController hiện tại.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -31,6 +31,10 @@
     },
     {
       "key": "houseId",
+      "value": ""
+    },
+    {
+      "key": "alertId",
       "value": ""
     }
   ],
@@ -176,7 +180,23 @@
         "method": "GET",
         "url": "{{baseUrl}}/api/v1/houses",
         "header": []
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "const items = Array.isArray(body.items) ? body.items : [];",
+              "const demoHouse = items.find(h => h.name === 'Nhà yến Demo 1') || items[0];",
+              "if (demoHouse && demoHouse.id !== undefined) { pm.collectionVariables.set('houseId', String(demoHouse.id)); console.log('Captured houseId:', demoHouse.id); }",
+              "pm.test('Có houseId cho MF03', function () { pm.expect(demoHouse && demoHouse.id).to.not.be.undefined; });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Alerts",
@@ -185,6 +205,132 @@
         "url": "{{baseUrl}}/api/v1/alerts?houseId={{houseId}}",
         "header": []
       }
+    },
+    {
+      "name": "MF03 - Alert lifecycle",
+      "item": [
+        {
+          "name": "MF03 - Get Alerts (capture alertId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts?houseId={{houseId}}&page=0&size=100",
+            "description": "Backend hiện yêu cầu houseId bắt buộc. Dùng House ID của Nhà yến Demo 1 (SIM-001) để lấy cảnh báo môi trường đã được seed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "const items = Array.isArray(body.items) ? body.items : (Array.isArray(body.data) ? body.data : []);",
+                  "const candidate = items.find(a => a.status === 'NEW' && a.type === 'ENV_THRESHOLD') || items.find(a => a.status === 'NEW') || items[0];",
+                  "if (candidate && candidate.id !== undefined) { pm.collectionVariables.set('alertId', String(candidate.id)); console.log('Captured alertId:', candidate.id); }",
+                  "pm.test('Có Alert ID để kiểm thử tiếp', function () { pm.expect(candidate && candidate.id).to.not.be.undefined; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MF03 - PATCH NEW to IN_PROGRESS",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/alerts/{{alertId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\",\n  \"note\": \"P4 Sprint 1 - tiếp nhận xử lý cảnh báo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Chỉ chạy sau request Get Alerts và capture alertId. Dùng tài khoản Owner/Admin có quyền WRITE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Status chuyển sang IN_PROGRESS', function () { pm.expect(body.status).to.eql('IN_PROGRESS'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MF03 - PATCH IN_PROGRESS to RESOLVED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/alerts/{{alertId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"note\": \"P4 Sprint 1 - xác nhận đã xử lý\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Chạy sau khi PATCH IN_PROGRESS thành công. Không nhầm RESOLVED (người dùng xử lý) với clearedAt (điều kiện môi trường phục hồi)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Status chuyển sang RESOLVED', function () { pm.expect(body.status).to.eql('RESOLVED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MF03 - GET Alert History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/{{alertId}}/history",
+            "description": "Lịch sử được sắp xếp tăng dần theo change_at và id. Xác nhận có NEW lúc tạo, IN_PROGRESS và RESOLVED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const rows = pm.response.json();",
+                  "pm.test('History là mảng', function () { pm.expect(rows).to.be.an('array'); });",
+                  "pm.test('Có chuyển NEW -> IN_PROGRESS', function () { pm.expect(rows.some(x => x.fromStatus === 'NEW' && x.toStatus === 'IN_PROGRESS')).to.eql(true); });",
+                  "pm.test('Có chuyển IN_PROGRESS -> RESOLVED', function () { pm.expect(rows.some(x => x.fromStatus === 'IN_PROGRESS' && x.toStatus === 'RESOLVED')).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
